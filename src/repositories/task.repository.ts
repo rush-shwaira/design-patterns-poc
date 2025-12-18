@@ -1,11 +1,12 @@
+// src/repositories/task.repository.ts
 export type Task = {
-  id: number;
+  id: string;
   title: string;
   completed: boolean;
   createdAt: Date;
 };
 
 export interface TaskRepository {
-  create(title: string): Task;
-  findAll(): Task[];
+  create(title: string): Promise<Task>;
+  findAll(): Promise<Task[]>;
 }

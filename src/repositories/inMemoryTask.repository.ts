@@ -1,10 +1,11 @@
+// src/repositories/inMemoryTask.repository.ts
 import type { Task, TaskRepository } from "./task.repository.js";
 
 export class InMemoryTaskRepository implements TaskRepository {
   private tasks: Task[] = [];
-  create(title: string): Task {
+  async create(title: string): Promise<Task> {
     const task: Task = {
-      id: (this.tasks.length += 1),
+      id: "" + (this.tasks.length += 1),
       title,
       completed: false,
       createdAt: new Date(),
@@ -13,7 +14,7 @@ export class InMemoryTaskRepository implements TaskRepository {
     return task;
   }
 
-  findAll(): Task[] {
+  async findAll(): Promise<Task[]> {
     return this.tasks;
   }
 }

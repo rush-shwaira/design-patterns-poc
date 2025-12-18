@@ -1,13 +1,14 @@
+// src/services/task.service.ts
 import type { Task, TaskRepository } from "../repositories/task.repository.js";
 
 export class TaskService {
   constructor(private readonly taskRepository: TaskRepository) {}
 
-  createTask(title: string): Task {
-    return this.taskRepository.create(title);
+  async createTask(title: string): Promise<Task> {
+    return await this.taskRepository.create(title);
   }
 
-  getAllTasks(): Task[] {
-    return this.taskRepository.findAll();
+  async getAllTasks(): Promise<Task[]> {
+    return await this.taskRepository.findAll();
   }
 }

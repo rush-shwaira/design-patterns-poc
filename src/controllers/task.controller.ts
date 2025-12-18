@@ -1,22 +1,25 @@
+// src/controllers/task.controller.ts
 import type { Request, Response } from "express";
 import { TaskService } from "../services/task.service.js";
-import { InMemoryTaskRepository } from "../repositories/inMemoryTask.repository.js";
+// import { InMemoryTaskRepository } from "../repositories/inMemoryTask.repository.js";
+import { MongoTaskRepository } from "../repositories/mongoTask.repository.js";
 
-const taskRepository = new InMemoryTaskRepository();
+// const taskRepository = new InMemoryTaskRepository();
+const taskRepository = new MongoTaskRepository();
 const taskService = new TaskService(taskRepository);
 
-export const createTask = (req: Request, res: Response) => {
+export const createTask = async (req: Request, res: Response) => {
   if (!req.body.title)
     return res.status(400).json({ error: "TItle is required" });
-  const task = taskService.createTask(req.body.title);
+  const task = await taskService.createTask(req.body.title);
   return res.status(201).json({
     message: "Task created",
     data: task,
   });
 };
 
-export const getTasks = (_req: Request, res: Response) => {
-  const tasks = taskService.getAllTasks();
+export const getTasks = async (_req: Request, res: Response) => {
+  const tasks = await taskService.getAllTasks();
   return res.status(200).json({
     data: tasks,
   });
