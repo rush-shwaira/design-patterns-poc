@@ -1,11 +1,16 @@
 // src/controllers/task.controller.ts
 import type { Request, Response } from "express";
 import { TaskService } from "../services/task.service.js";
-// import { InMemoryTaskRepository } from "../repositories/inMemoryTask.repository.js";
-import { MongoTaskRepository } from "../repositories/mongoTask.repository.js";
+import { PostgresTaskRepository } from "../repositories/postgresTask.repository.js";
 
+// import { InMemoryTaskRepository } from "../repositories/inMemoryTask.repository.js";
 // const taskRepository = new InMemoryTaskRepository();
-const taskRepository = new MongoTaskRepository();
+
+// import { MongoTaskRepository } from "../repositories/mongoTask.repository.js";
+// const taskRepository = new MongoTaskRepository();
+
+const taskRepository = new PostgresTaskRepository();
+
 const taskService = new TaskService(taskRepository);
 
 export const createTask = async (req: Request, res: Response) => {
