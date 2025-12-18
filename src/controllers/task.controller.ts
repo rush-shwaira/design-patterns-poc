@@ -1,7 +1,9 @@
 import type { Request, Response } from "express";
 import { TaskService } from "../services/task.service.js";
+import { InMemoryTaskRepository } from "../repositories/inMemoryTask.repository.js";
 
-const taskService = new TaskService();
+const taskRepository = new InMemoryTaskRepository();
+const taskService = new TaskService(taskRepository);
 
 export const createTask = (req: Request, res: Response) => {
   if (!req.body.title)

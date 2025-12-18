@@ -1,25 +1,13 @@
-type Task = {
-  id: number;
-  title: string;
-  completed: boolean;
-  createdAt: Date;
-};
-
-const tasks: Task[] = [];
+import type { Task, TaskRepository } from "../repositories/task.repository.js";
 
 export class TaskService {
+  constructor(private readonly taskRepository: TaskRepository) {}
+
   createTask(title: string): Task {
-    const newTask: Task = {
-      id: tasks.length + 1,
-      title,
-      completed: false,
-      createdAt: new Date(),
-    };
-    tasks.push(newTask);
-    return newTask;
+    return this.taskRepository.create(title);
   }
 
   getAllTasks(): Task[] {
-    return tasks;
+    return this.taskRepository.findAll();
   }
 }
