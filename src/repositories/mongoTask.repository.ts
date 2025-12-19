@@ -1,18 +1,16 @@
 // src/repositories/mongoTask.repository.ts
-import mongoose from "mongoose";
+import type { Model } from "mongoose";
 import type { Task, TaskRepository } from "./task.repository.js";
 
-const taskSchema = new mongoose.Schema({
-  title: String,
-  completed: Boolean,
-  createdAt: Date,
-});
-
-const TaskModel = mongoose.model("Task", taskSchema);
-
 export class MongoTaskRepository implements TaskRepository {
+  private taskModel: Model<any>;
+
+  constructor(taskModel: Model<any>) {
+    this.taskModel = taskModel;
+  }
+
   async create(title: string): Promise<Task> {
-    const doc = await TaskModel.create({
+    const doc = await this.taskModel.create({
       title,
       completed: false,
       createdAt: new Date(),
@@ -25,7 +23,7 @@ export class MongoTaskRepository implements TaskRepository {
     };
   }
   async findAll(): Promise<Task[]> {
-    const docs = await TaskModel.find();
+    const docs = await this.taskModel.find();
     return docs.map((doc) => ({
       id: String(doc._id),
       title: doc.title!,
