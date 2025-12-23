@@ -1,14 +1,16 @@
 // src/bootstrap/container.ts
-import { TaskService } from "../services/task.service.js";
-import { InMemoryTaskRepository } from "../repositories/inMemoryTask.repository.js";
-import { MongoTaskRepository } from "../repositories/mongoTask.repository.js";
-import { PostgresTaskRepository } from "../repositories/postgresTask.repository.js";
+import { InMemoryTaskRepository } from "../infrastructure/repositories/inMemoryTask.repository.js";
+import { MongoTaskRepository } from "../infrastructure/repositories/mongoTask.repository.js";
+import { PostgresTaskRepository } from "../infrastructure/repositories/postgresTask.repository.js";
 import { createDbClient } from "./database.js";
+import { CreateTaskUseCase } from "../application/use-cases/createTask.usecase.js";
+import { GetTasksUseCase } from "../application/use-cases/getTasks.usecase.js";
+import { UpdateTaskUseCase } from "../application/use-cases/updateTask.usecase.js";
 
 import dotenv from "dotenv";
 dotenv.config();
 
-export async function buildTaskService(): Promise<TaskService> {
+export async function buildTaskModule() {
   const dbClient = await createDbClient();
   let repository;
 
@@ -24,5 +26,9 @@ export async function buildTaskService(): Promise<TaskService> {
       repository = new InMemoryTaskRepository();
   }
 
-  return new TaskService(repository);
+  return {
+    createTaskUC: new CreateTaskUseCase(repository),
+    getTasksUC: new GetTasksUseCase(repository),
+    updateTaskUC: new UpdateTaskUseCase(repository),
+  };
 }

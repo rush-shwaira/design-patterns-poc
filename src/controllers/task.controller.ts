@@ -1,22 +1,35 @@
 // src/controllers/task.controller.ts
 import type { Request, Response } from "express";
-import { TaskService } from "../services/task.service.js";
+import type { CreateTaskUseCase } from "../application/use-cases/createTask.usecase.js";
+import type { GetTasksUseCase } from "../application/use-cases/getTasks.usecase.js";
+import type { UpdateTaskUseCase } from "../application/use-cases/updateTask.usecase.js";
 
 export const createTask =
-  (taskService: TaskService) => async (req: Request, res: Response) => {
-    if (!req.body.title)
-      return res.status(400).json({ error: "TItle is required" });
-    const task = await taskService.createTask(req.body.title);
-    return res.status(201).json({
-      message: "Task created",
-      data: task,
-    });
+  (useCase: CreateTaskUseCase) => async (req: Request, res: Response) => {
+    try {
+      const task = await useCase.execute(req.body.title);
+      res.status(201).json(task);
+    } catch (error: any) {
+      return res.status(400).json({ error: error?.message });
+    }
   };
 
 export const getTasks =
-  (taskService: TaskService) => async (_req: Request, res: Response) => {
-    const tasks = await taskService.getAllTasks();
-    return res.status(200).json({
-      data: tasks,
-    });
+  (useCase: GetTasksUseCase) => async (_req: Request, res: Response) => {
+    const tasks = await useCase.execute();
+    return res.status(200).json(tasks);
+  };
+
+export const updateTask =
+  (useCase: UpdateTaskUseCase) => async (req: Request, res: Response) => {
+    try {
+      const task = await useCase.execute(
+        req.params.id!,
+        req.body.title,
+        req.body.completed
+      );
+      res.json(task);
+    } catch (error: any) {
+      res.status(404).json({ error: error.message });
+    }
   };

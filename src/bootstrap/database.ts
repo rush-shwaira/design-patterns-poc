@@ -8,9 +8,7 @@ dotenv.config();
 let dbClient: any;
 
 export async function createDbClient() {
-  if (dbClient) {
-    return dbClient;
-  }
+  if (dbClient) return dbClient;
   const dbType = process.env.DB_TYPE;
   switch (dbType?.toLowerCase()) {
     case "postgres": {
@@ -18,19 +16,14 @@ export async function createDbClient() {
         connectionString: process.env.DATABASE_URL!,
       });
       dbClient = new PrismaClient({ adapter });
-      console.log(`Connected to Postgres through prisma:`);
+      await dbClient.$connect();
+      console.log(`Connected to Postgres`);
       break;
     }
     case "mongo": {
       await mongoose.connect(process.env.MONGO_URI!);
-      const taskSchema = new mongoose.Schema({
-        title: String,
-        completed: Boolean,
-        createdAt: Date,
-      });
-      const TaskModel = mongoose.model("Task", taskSchema);
-      dbClient = TaskModel;
-      console.log(`Connected to MongoDB through mongoose`);
+      dbClient = createTaskModel();
+      console.log(`Connected to MongoDB`);
       break;
     }
     default: {
@@ -39,4 +32,13 @@ export async function createDbClient() {
     }
   }
   return dbClient;
+}
+
+function createTaskModel() {
+  const taskSchema = new mongoose.Schema({
+    title: String,
+    completed: Boolean,
+    createdAt: Date,
+  });
+  return mongoose.model("Task", taskSchema);
 }
